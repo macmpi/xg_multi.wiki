@@ -1,20 +1,38 @@
-# Alpine Install / OpenRC service
-Package can be installed from `community` repository (`edge` if not available in specific release):  
-`apk add xg_multi`
+# OpenRC service / Alpine install
+## Installing & configuring:
+On Alpine, package can be installed from `community` repository (`edge` branch if not available in specific release):  
+`apk add xg_multi`  
+Alternatively files may be installed manually:  
+`install -m755 xg_multi /usr/bin/xg_multi`  
+`install -m755 services/openrc/xg_multi.initd /etc/init.d/xg_multi`  
+`install -m644 services/openrc/xg_multi.confd /etc/conf.d/xg_multi`  
 
-`xg_multi` may be run from command-line (check options) with admin privileges:  
-`doas xg_multi`
+After device is connected to host via USB cable, `xg_multi` may be run from command-line (check [options](https://github.com/macmpi/xg_multi#setup-procedure)) with admin privileges:  
+`xg_multi`
 
-## Running as a service:
-Eventually set default parameters editing `/etc/conf.d/xg_multi`
+Network settings for the interface (typically `usb0`) can then be configured with `setup-interfaces` (or `setup-alpine`) on Alpine, or manually (exemple below with static IPv4):
+```
+cat <<-EOF1 >>/etc/network/interfaces && cat <<-EOF2 >/etc/resolv.conf
+	auto usb0
+	iface usb0 inet static
+	    address 10.42.0.2/24
+	    gateway 10.42.0.1
+
+EOF1
+	nameserver 9.9.9.9
+	nameserver 149.112.112.112
+EOF2
+rc-service networking restart
+```
+
+## Running as a boot service:
+Eventually set default parameters editing [`/etc/conf.d/xg_multi`](https://github.com/macmpi/xg_multi/blob/main/services/openrc/xg_multi.confd)
 
 Start service:  
 `rc-service xg_multi start`
 
 Enable service at boot:  
 `rc-update add xg_multi boot`
-
-Network settings for the interface (typically `usbn`) can be configured with `setup-interfaces` (or `setup-alpine`).
 
 To leverage serial connection for console login at boot, user may choose to either:
 - modify `/etc/inittab` and add `ttyGS0::respawn:/sbin/getty -L 115200 ttyGS0 vt100`
@@ -23,4 +41,30 @@ To leverage serial connection for console login at boot, user may choose to eith
 `ln -s /etc/init.d/agetty /etc/init.d/agetty.ttyGS0`  
 `rc-update add agetty.ttyGS0 boot`
 
-`xg_multi` service will start before `networking` and `agetty.ttyGS0` services at next reboot.
+# Systemd service
+## Installing & configuring:
+Files may be installed manually:  
+`install -m755 xg_multi /usr/bin/xg_multi`  
+`install -m755 services/systemd/xg_multi.service /usr/lib/systemd/system/xg_multi.service`  
+`install -m644 services/systemd/xg_multi.default /etc/default/xg_multi`  
+`systemctl daemon-reload`  
+
+After device is connected to host via USB cable, `xg_multi` may be run from command-line (check [options](https://github.com/macmpi/xg_multi#setup-procedure)) with admin privileges:  
+`xg_multi`
+
+Network settings for the interface (typically `usb0`) can then be configured (exemple below with static IPv4):  
+`nmcli con add con-name "gadget" ifname usb0 type ethernet ip4 10.42.0.2/24 gw4 10.42.0.1`  
+`nmcli con mod "gadget" ipv4.dns "9.9.9.9,149.112.112.112"`  
+`nmcli con up "gadget"`
+
+## Running as a boot service:
+Eventually set default parameters editing [`/etc/default/xg_multi`](https://github.com/macmpi/xg_multi/blob/main/services/systemd/xg_multi.default)
+
+Start service:  
+`service xg_multi start`
+
+
+Enable services at boot:  
+`systemctl enable xg_multi`  
+and eventually for console:  
+`systemctl enable serial-getty@ttyGS0`
