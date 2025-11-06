@@ -19,8 +19,8 @@ cat <<-EOF1 >>/etc/network/interfaces && cat <<-EOF2 >/etc/resolv.conf
 	    gateway 10.42.0.1
 
 EOF1
-	nameserver 9.9.9.9
-	nameserver 149.112.112.112
+	nameserver 1.1.1.1
+	nameserver 1.0.0.1
 EOF2
 rc-service networking restart
 ```
@@ -54,7 +54,7 @@ After device is connected to host via USB cable, `xg_multi` may be run from comm
 
 Network settings for the interface (typically `usb0`) can then be configured (exemple below with static IPv4):  
 `nmcli con add con-name "gadget" ifname usb0 type ethernet ip4 10.42.0.2/24 gw4 10.42.0.1`  
-`nmcli con mod "gadget" ipv4.dns "9.9.9.9,149.112.112.112"`  
+`nmcli con mod "gadget" ipv4.dns "1.1.1.1,1.0.0.1"`  
 `nmcli con up "gadget"`
 
 ## Running as a boot service:
