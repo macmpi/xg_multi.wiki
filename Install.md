@@ -1,3 +1,7 @@
+# Prerequisites:
+Make sure `dwc2` (or `dwc3`) driver is **previously loaded** on capable device, **and** configuration is set to **OTG peripheral** mode: depending on devices, this may be driven by hardware (including cable) and/or software.\
+(e.g., on supporting Pi devices, just add `dtoverlay=dwc2,dr_mode=peripheral` in `usercfg.txt` to force both by software)
+
 # OpenRC service / Alpine install
 ## Installing & configuring:
 On Alpine, package can be installed from `community` repository (`edge` branch if not available in specific release):  
@@ -62,7 +66,6 @@ Eventually set default parameters editing [`/etc/default/xg_multi`](https://gith
 
 Start service:  
 `service xg_multi start`
-
 
 Enable services at boot:  
 `systemctl enable xg_multi`  
