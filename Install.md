@@ -57,9 +57,9 @@ After device is connected to host via USB cable, `xg_multi` may be run from comm
 `xg_multi`
 
 Network settings for the interface (typically `usb0`) can then be configured (exemple below with static IPv4):  
-`nmcli con add con-name "gadget" ifname usb0 type ethernet ip4 10.42.0.2/24 gw4 10.42.0.1`  
-`nmcli con mod "gadget" ipv4.dns "1.1.1.1,1.0.0.1"`  
-`nmcli con up "gadget"`
+`nmcli connection add type ethernet ifname usb0 con-name "gadget" ipv4.method manual ipv4.address 10.42.0.2/24 ipv4.gateway 10.42.0.1`  
+`nmcli connection mod "gadget" ipv4.dns "1.1.1.1,1.0.0.1"`  
+`nmcli connection up "gadget"`
 
 ## Running as a boot service:
 Eventually set default parameters editing [`/etc/default/xg_multi`](https://github.com/macmpi/xg_multi/blob/main/services/systemd/xg_multi.default)
