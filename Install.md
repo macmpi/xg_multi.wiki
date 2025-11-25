@@ -56,7 +56,7 @@ Files may be installed manually:
 After device is connected to host via USB cable, `xg_multi` may be run from command-line (check [options](https://github.com/macmpi/xg_multi#setup-procedure)) with admin privileges:  
 `xg_multi`
 
-Network settings for the interface (typically `usb0`) can then be configured (exemple below with static IPv4):  
+Network settings for the interface (typically `usb0`) can be configured (exemple below with static IPv4):  
 `nmcli connection add type ethernet ifname usb0 con-name "gadget" ipv4.method manual ipv4.address 10.42.0.2/24 ipv4.gateway 10.42.0.1`  
 `nmcli connection mod "gadget" ipv4.dns "1.1.1.1,1.0.0.1"`  
 `nmcli connection up "gadget"`
@@ -71,3 +71,15 @@ Enable services at boot:
 `systemctl enable xg_multi`  
 and eventually for console:  
 `systemctl enable serial-getty@ttyGS0`
+
+On distros relying on `network-manager`, gadget interface may be unmanaged by default (on Debian & derivatives, like PiOS for instance):
+```
+$ grep "NM_UNMANAGED" /usr/lib/udev/rules.d/85-nm-unmanaged.rules
+ENV{INTERFACE}=="vboxnet[0-9]*", ENV{NM_UNMANAGED}="1"
+ATTR{address}=="00:50:56:*", ENV{INTERFACE}=="vmnet[0-9]*", ENV{NM_UNMANAGED}="1"
+ATTR{address}=="00:1c:42:*", ENV{INTERFACE}=="vnic[0-9]*", ENV{NM_UNMANAGED}="1"
+ENV{ID_NET_DRIVER}=="veth", ENV{INTERFACE}!="eth[0-9]*", ENV{NM_UNMANAGED}="1"
+ENV{DEVTYPE}=="gadget", ENV{NM_UNMANAGED}="1"
+```
+It can be overriden by adding the following rule:  
+`echo "ENV{DEVTYPE}==\"gadget\", ENV{NM_UNMANAGED}=\"0\"" | sudo tee -a /etc/udev/rules.d/99-gadget-managed.rules`
