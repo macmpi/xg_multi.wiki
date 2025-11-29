@@ -49,7 +49,7 @@ To leverage serial connection for console login at boot, user may choose to eith
 ## Installing & configuring:
 Files may be installed manually:  
 `install -m755 xg_multi /usr/bin/xg_multi`  
-`install -m755 services/systemd/xg_multi.service /usr/lib/systemd/system/xg_multi.service`  
+`install -m644 services/systemd/xg_multi.service /usr/lib/systemd/system/xg_multi.service`  
 `install -m644 services/systemd/xg_multi.default /etc/default/xg_multi`  
 `systemctl daemon-reload`  
 
