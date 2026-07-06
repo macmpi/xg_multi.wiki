@@ -28,6 +28,8 @@ EOF1
 EOF2
 rc-service networking restart
 ```
+>[!WARNING]
+>On some low-end CPU devices like PiZeroW, some [race condition may generate conflicts](https://github.com/raspberrypi/linux/issues/7188#issuecomment-4893596915) if mass-storage is enabled and interface is not brough-in first: it is recommended to always keep `usb0` as first interface after local `lo`.
 
 ## Running as a boot service:
 Eventually set default parameters editing [`/etc/conf.d/xg_multi`](https://github.com/macmpi/xg_multi/blob/main/services/openrc/xg_multi.confd)
@@ -61,6 +63,9 @@ Network settings for the interface (typically `usb0`) can be configured (exemple
 `nmcli connection mod "gadget" ipv4.dns "1.1.1.1,1.0.0.1"`  
 `nmcli connection up "gadget"`
 
+>[!WARNING]
+>On some low-end CPU devices like PiZeroW, some [race condition may generate conflicts](https://github.com/raspberrypi/linux/issues/7188#issuecomment-4893596915) if mass-storage is enabled and interface is not brough-in first: it is recommended to always keep `usb0` as first interface after local `lo`.
+
 ## Running as a boot service:
 Eventually set default parameters editing [`/etc/default/xg_multi`](https://github.com/macmpi/xg_multi/blob/main/services/systemd/xg_multi.default)
 
@@ -83,3 +88,4 @@ ENV{DEVTYPE}=="gadget", ENV{NM_UNMANAGED}="1"
 ```
 It can be overriden by adding the following rule:  
 `echo "ENV{DEVTYPE}==\"gadget\", ENV{NM_UNMANAGED}=\"0\"" | sudo tee -a /etc/udev/rules.d/99-gadget-managed.rules`
+
