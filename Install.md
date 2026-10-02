@@ -6,10 +6,12 @@ Make sure `dwc2` (or `dwc3`) driver is **previously loaded** on capable device, 
 ## Installing & configuring:
 On Alpine, package can be installed from `community` repository (`edge` branch if not available in specific release):  
 `apk add xg_multi`  
-Alternatively files may be installed manually:  
-`install -m755 xg_multi /usr/bin/xg_multi`  
-`install -m755 services/openrc/xg_multi.initd /etc/init.d/xg_multi`  
-`install -m644 services/openrc/xg_multi.confd /etc/conf.d/xg_multi`  
+Alternatively files may be installed manually:
+```
+install -m755 xg_multi /usr/bin/xg_multi
+install -m755 services/openrc/xg_multi.initd /etc/init.d/xg_multi
+install -m644 services/openrc/xg_multi.confd /etc/conf.d/xg_multi
+```
 
 After device is connected to host via USB cable, `xg_multi` may be run from command-line (check [options](https://github.com/macmpi/xg_multi#setup-procedure)) with admin privileges:  
 `xg_multi`
@@ -42,26 +44,48 @@ Enable service at boot:
 
 To leverage serial connection for console login at boot, user may choose to either:
 - modify `/etc/inittab` and add `ttyGS0::respawn:/sbin/getty -L 115200 ttyGS0 vt100`
-- install `agetty` as follows:  
-`apk add agetty`  
-`ln -s /etc/init.d/agetty /etc/init.d/agetty.ttyGS0`  
-`rc-update add agetty.ttyGS0 boot`
+- install `agetty` as follows:
+```
+apk add agetty agetty-openrc
+ln -s /etc/init.d/agetty /etc/init.d/agetty.ttyGS0
+cp /etc/conf.d/agetty /etc/conf.d/agetty.ttyGS0
+rc-update add agetty.ttyGS0 boot
+```
+and edit conf.d file as follows:
+```
+> cat /etc/conf.d/agetty.ttyGS0
+# make agetty quiet
+#quiet="yes"
+
+# Set the baud rate of the terminal line
+baud="115200"
+
+# set the terminal type
+term_type=vt100
+
+# extra options to pass to agetty for this port
+agetty_options="-L -w"
+```
 
 # Systemd service
 ## Installing & configuring:
-Files may be installed manually:  
-`install -m755 xg_multi /usr/bin/xg_multi`  
-`install -m644 services/systemd/xg_multi.service /usr/lib/systemd/system/xg_multi.service`  
-`install -m644 services/systemd/xg_multi.default /etc/default/xg_multi`  
-`systemctl daemon-reload`  
+Files may be installed manually:
+```
+install -m755 xg_multi /usr/bin/xg_multi
+install -m644 services/systemd/xg_multi.service /usr/lib/systemd/system/xg_multi.service
+install -m644 services/systemd/xg_multi.default /etc/default/xg_multi
+systemctl daemon-reload
+```
 
 After device is connected to host via USB cable, `xg_multi` may be run from command-line (check [options](https://github.com/macmpi/xg_multi#setup-procedure)) with admin privileges:  
 `xg_multi`
 
-Network settings for the interface (typically `usb0`) can be configured (exemple below with static IPv4):  
-`nmcli connection add type ethernet ifname usb0 con-name "gadget" ipv4.method manual ipv4.address 10.42.0.2/24 ipv4.gateway 10.42.0.1`  
-`nmcli connection mod "gadget" ipv4.dns "1.1.1.1,1.0.0.1"`  
-`nmcli connection up "gadget"`
+Network settings for the interface (typically `usb0`) can be configured (exemple below with static IPv4):
+```
+nmcli connection add type ethernet ifname usb0 con-name "gadget" ipv4.method manual ipv4.address 10.42.0.2/24 ipv4.gateway 10.42.0.1
+nmcli connection mod "gadget" ipv4.dns "1.1.1.1,1.0.0.1"
+nmcli connection up "gadget"
+```
 
 >[!WARNING]
 >On some low-end CPU devices like PiZeroW, some [race condition may generate conflicts](https://github.com/raspberrypi/linux/issues/7188#issuecomment-4893596915) if mass-storage is enabled and interface is not brough-in first: it is recommended to always keep `usb0` as first interface after local `lo`.
