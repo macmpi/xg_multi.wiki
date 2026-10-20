@@ -9,8 +9,8 @@ On Alpine, package can be installed from `community` repository (`edge` branch i
 Alternatively files may be installed manually:
 ```
 install -m755 xg_multi /usr/bin/xg_multi
-install -m755 services/openrc/xg_multi.initd /etc/init.d/xg_multi
-install -m644 services/openrc/xg_multi.confd /etc/conf.d/xg_multi
+install -m755 xg_multi.initd /etc/init.d/xg_multi
+install -m644 xg_multi.conf /etc/conf.d/xg_multi
 ```
 
 After device is connected to host via USB cable, `xg_multi` may be run from command-line (check [options](https://github.com/macmpi/xg_multi#setup-procedure)) with admin privileges:  
@@ -72,8 +72,8 @@ agetty_options="-L -w"
 Files may be installed manually:
 ```
 install -m755 xg_multi /usr/bin/xg_multi
-install -m644 services/systemd/xg_multi.service /usr/lib/systemd/system/xg_multi.service
-install -m644 services/systemd/xg_multi.default /etc/default/xg_multi
+install -m644 xg_multi.service /usr/lib/systemd/system/xg_multi.service
+install -m644 xg_multi.conf /etc/default/xg_multi
 systemctl daemon-reload
 ```
 
